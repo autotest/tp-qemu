@@ -42,7 +42,10 @@ def run(test, params, env):
         :return: list of cdroms;
         :rtype: list
         """
-        list_cdrom_cmd = "wmic cdrom get Drive"
+        list_cdrom_cmd = (
+            'powershell -command "Get-CimInstance Win32_CDROMDrive'
+            ' | Select-Object -ExpandProperty Drive"'
+        )
         filter_cdrom_re = r"\w:"
         if params["os_type"] != "windows":
             list_cdrom_cmd = "ls /dev/cdrom*"
@@ -56,8 +59,11 @@ def run(test, params, env):
         """
         mount_point = "/mnt"
         if os_type == "windows":
-            cmd = "wmic volume where DriveLetter='%s' " % drive_letter
-            cmd += "get DeviceID | more +1"
+            cmd = (
+                'powershell -command "Get-CimInstance Win32_Volume'
+                " -Filter 'DriveLetter=''%s'''"
+                ' | Select-Object -ExpandProperty DeviceID"' % drive_letter
+            )
             mount_point = session.cmd_output(cmd).strip()
         return mount_point
 
@@ -122,9 +128,9 @@ def run(test, params, env):
             msg = "Unable to get the cdrom's size in guest."
             msg += " Command: %s\nOutput: %s" % (check_cdrom_size_cmd, output)
             test.error(msg)
-        size = output.strip().splitlines()[-1]
+        lines = output.strip().splitlines()
         try:
-            cdrom_size = int(size)
+            cdrom_size = int(lines[-1]) if lines else 0
         except ValueError:
             cdrom_size = 0
         test.log.info("Cdrom's size in guest %s", cdrom_size)

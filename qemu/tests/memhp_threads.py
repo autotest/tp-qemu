@@ -25,7 +25,7 @@ def run(test, params, env):
     :param env: Dictionary with test environment.
     """
 
-    def get_qemu_threads(cmd, expected_threads, timeout=60):
+    def get_qemu_threads(cmd, expected_threads=None, timeout=60):
         """
         Get qemu threads when it's stable
         """

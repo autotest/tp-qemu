@@ -77,7 +77,7 @@ def install_gagent(session, test, qemu_ga_pkg, gagent_install_cmd, gagent_pkg_in
     s_inst, o_inst = session.cmd_status_output(gagent_install_cmd)
     if s_inst != 0:
         test.fail("qemu-guest-agent install failed, the detailed info:\n%s." % o_inst)
-    gagent_version = session.cmd_output(gagent_pkg_info_cmd).split()[-2]
+    gagent_version = session.cmd_output(gagent_pkg_info_cmd).strip()
     return gagent_version
 
 
@@ -221,7 +221,7 @@ def check_gagent_version(session, test, gagent_pkg_info_cmd, expected_gagent_ver
     :param expected_gagent_version: expected gagent version.
     """
     error_context.context("Check if gagent version is correct.", LOG_JOB.info)
-    actual_gagent_version = session.cmd_output(gagent_pkg_info_cmd).split()[-2]
+    actual_gagent_version = session.cmd_output(gagent_pkg_info_cmd).strip()
     if actual_gagent_version != expected_gagent_version:
         test.fail(
             "gagent version is not right, expected is %s but got %s"
